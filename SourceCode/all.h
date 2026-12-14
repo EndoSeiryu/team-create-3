@@ -14,6 +14,7 @@
 #include "scene_game.h"
 #include "scene_result.h"
 #include "audio.h"
+#include "Map.h"
 #include "player.h"
 
 using namespace GameLib;
