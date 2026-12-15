@@ -6,8 +6,12 @@ class Player
 public:
 	Player();
 	~Player();
+	void Update(float elapsedTime);      
+	void Landed(float groundY);
+	void CutJump();
 	void UpdateAnimation(float elapsedTime, float texWidth);
-
+	VECTOR2 GetPos() const { return pos; }
+	int GetHp() { return hp; }
 private:
 	//-------プレイヤーのステータス-------
 	int hp;								  //プレイヤーの体力
@@ -16,9 +20,15 @@ private:
 										  
 	//-------プレイヤーの移動、座標関係---------	     
 	VECTOR2 pos;						  //プレイヤーの座標
-	float speedX;						  //プレイヤーの移動速度、プレイヤーのステータス表示で出す
-	int canJumpCount;					  //プレイヤーのジャンプ可能回数、プレイヤーのステータス表示で出す
-	float Direction;					  //向いている方向
+	VECTOR2 velocity;                    //速度
+	float speedX;                        //横移動速度
+	float gravity;                       //重力加速度
+	float jumpPower;                     //ジャンプの初速
+	float maxFallSpeed;                  //落下速度の上限
+	int   canJumpCount;                  //ジャンプ可能回数(最大)
+	int   jumpCount;                     //今使ったジャンプ回数
+	bool  isGround;                      //接地しているか
+	float Direction;                     //向き(1:右 / -1:左)
 										  
 	//-------コンボ関係---------						     
 	int combo;							  //現在のコンボ数、プレイヤーのステータス表示で出す
@@ -57,8 +67,5 @@ private:
 		sprMax							  //スプライト数
 	};
 	static GameLib::Sprite* spr[sprMax];  //敵の画像スプライト
-
-private:
-	int GetHp() { return hp; }
 
 };
