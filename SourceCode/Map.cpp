@@ -44,9 +44,13 @@ void Map::Render()
 {
 	for (size_t i = 0; i < layers.size(); ++i)
 	{
-		VECTOR4 color = { 2.0f,2.0f,2.0f,1.0f };
-		color.w = layers[i].opacity;
-
+		float brightness = 1.5f; // –¾‚é‚³
+		if (layers[i].name == "Background")
+		{
+			brightness = 3.0f;
+		}
+		VECTOR4 color = { brightness,brightness,brightness,layers[i].opacity };
+		
 		if (layers[i].name == "Collision" || layers[i].visible == false)
 		{
 			continue;
