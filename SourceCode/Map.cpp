@@ -42,14 +42,38 @@ void Map::sprRelease()
 // ï`âÊä÷êî
 void Map::Render()
 {
-	VECTOR2 texPos  = { 0.0f,0.0f };
-	VECTOR2 texSize = { 0.0f,0.0f };
-	VECTOR4 color   = { 1.0f,1.0f,1.0f,1.0f };
+	for (size_t i = 0; i < layers.size(); ++i)
+	{
+		VECTOR4 color = { 2.0f,2.0f,2.0f,1.0f };
+		color.w = layers[i].opacity;
 
-	sprite_render(tileSets[0].sprite, pos.x, pos.y,
-		scale.x, scale.y, texPos.x, texPos.y,
-		texSize.x, texSize.y, pivot.x, pivot.y,
-		ToRadian(0), color.x, color.y, color.z, color.w);
+		if (layers[i].name == "Collision" || layers[i].visible == false)
+		{
+			continue;
+		}
+		for (size_t j = 0; j < layers[i].data.size(); ++j)
+		{
+			VECTOR2 texPos = { 0.0f,0.0f }; VECTOR2 texSize = { 0.0f,0.0f };
+
+			int gid = layers[i].data[j];
+			if (gid == 0) continue;
+			
+			int temp = GetTilesetIndex(gid);
+			if (temp == -1) continue;
+			
+			pos = CalculationPos(j);
+			texPos = CalculationTexPos(gid);
+
+			texSize.x = tileSets[temp].tileWidth;
+			texSize.y = tileSets[temp].tileHeight;
+
+			if (tileSets[temp].sprite == nullptr) continue;
+			sprite_render(tileSets[temp].sprite, pos.x, pos.y,
+				scale.x, scale.y, texPos.x, texPos.y,
+				texSize.x, texSize.y, pivot.x, pivot.y,
+				ToRadian(0), color.x, color.y, color.z, color.w);
+		}
+	}
 }
 
 // JsonÉtÉ@ÉCÉãÇÃì«Ç›çûÇ›
