@@ -14,6 +14,8 @@ void game_init()
 {
     game_state = 0;
     game_timer = 0;
+
+    map.sprLoad();
 }
 
 //--------------------------------------
@@ -21,6 +23,7 @@ void game_init()
 //--------------------------------------
 void game_deinit()
 {
+    map.sprRelease();
 }
 
 //--------------------------------------
@@ -61,5 +64,7 @@ void game_update()
 //--------------------------------------
 void game_render()
 {
-    GameLib::clear(0, 0, 0);
+    GameLib::clear(1, 1, 1);
+
+    map.Render();
 }
