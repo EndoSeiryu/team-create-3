@@ -2,6 +2,7 @@
 #include "Map.h"
 #include "common.h"
 #include <fstream>
+#include <cmath>
 
 using namespace GameLib;
 using namespace input;
@@ -68,8 +69,8 @@ void Map::Render()
 			pos = CalculationPos(j);
 			texPos = CalculationTexPos(gid);
 
-			texSize.x = tileSets[temp].tileWidth;
-			texSize.y = tileSets[temp].tileHeight;
+			texSize.x = static_cast<float>(tileSets[temp].tileWidth);
+			texSize.y = static_cast<float>(tileSets[temp].tileHeight);
 
 			if (tileSets[temp].sprite == nullptr) continue;
 			sprite_render(tileSets[temp].sprite, pos.x, pos.y,
@@ -140,7 +141,7 @@ void Map::LoadTest()
 }
 
 // タイルセットの添字を取得する関数
-int Map::GetTilesetIndex(int gid)
+int Map::GetTilesetIndex(int gid) const
 {
 	for (size_t i = 0; i < tileSets.size(); ++i)
 	{
@@ -153,7 +154,7 @@ int Map::GetTilesetIndex(int gid)
 }
 
 // GIDから元画像の切り出し位置を求める関数
-VECTOR2 Map::CalculationTexPos(int gid)
+VECTOR2 Map::CalculationTexPos(int gid) const
 {
 	// 元画像を割り出す
 	int i = GetTilesetIndex(gid);
@@ -169,14 +170,14 @@ VECTOR2 Map::CalculationTexPos(int gid)
 
 	// ローカルIDから元画像の切り出し位置を求める
 	VECTOR2 texPos;
-	texPos.x = (localid % tileSets[i].columns) * tileSets[i].tileWidth;
-	texPos.y = (localid / tileSets[i].columns) * tileSets[i].tileHeight;
+	texPos.x = static_cast<float>((localid % tileSets[i].columns) * tileSets[i].tileWidth);
+	texPos.y = static_cast<float>((localid / tileSets[i].columns) * tileSets[i].tileHeight);
 	
 	return texPos;
 }
 
 // 描画位置を求める関数
-VECTOR2 Map::CalculationPos(int index)
+VECTOR2 Map::CalculationPos(int index) const
 {
 	if (TestMapWidth == 0)
 	{
@@ -184,8 +185,57 @@ VECTOR2 Map::CalculationPos(int index)
 	}
 
 	VECTOR2 pos;
-	pos.x = (index % TestMapWidth) * TestTileWidth;
-	pos.y = (index / TestMapWidth) * TestTileHeight;
+	pos.x = static_cast<float>((index % TestMapWidth) * TestTileWidth);
+	pos.y = static_cast<float>((index / TestMapWidth) * TestTileHeight);
 
 	return pos;
+}
+
+// タイルの矩形を作成する関数
+HIT_RECT Map::CreateTileRect(int index) const
+{
+	// 矩形作成に必要な情報の取得
+	VECTOR2 pos		= CalculationPos(index);
+	VECTOR2 hitSize = { static_cast<float>(TestTileWidth),static_cast<float>(TestTileHeight) };
+	pos.x += hitSize.x * 0.5f;
+	pos.y += hitSize.y * 0.5f;
+
+	// 矩形を作成
+	HIT_RECT rect;
+	rect = Collision::createHIT_RECT(pos, hitSize);
+
+	// 作成した矩形を返す
+	return rect;
+}
+
+// Collisionレイヤーの配列番号を取得する関数
+int Map::GetCollisionLayerIndex() const
+{
+	// layersのnameがCollisionと一致するか走査
+	for (size_t i = 0; i < layers.size(); ++i)
+	{
+		if (layers[i].name == "Collision")
+		{
+			// 一致すれば、その配列番号を返す
+			return static_cast<int>(i);
+		}
+	}
+	// そうでなければ、-1を返す
+	return - 1;
+}
+
+Map::TileRange Map::GetTileRange(const HIT_RECT& rect) const
+{
+	TileRange tr;
+	tr.left   = static_cast<int>(floor(rect.LEFT_END  / TestTileWidth));
+	tr.right  = static_cast<int>(floor(rect.RIGHT_END / TestTileWidth));
+	tr.top 	  = static_cast<int>(floor(rect.UP_END	  / TestTileHeight));
+	tr.bottom = static_cast<int>(floor(rect.DOWN_END  / TestTileHeight));
+
+	if (tr.left < 0) tr.left = 0;
+	if (tr.right >= TestMapWidth) tr.right = TestMapWidth - 1;
+	if (tr.top < 0) tr.top = 0;
+	if (tr.bottom >= TestMapHeight) tr.bottom = TestMapHeight - 1;
+
+	return tr;
 }

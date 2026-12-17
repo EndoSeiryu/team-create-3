@@ -4,23 +4,12 @@
 #include "nlohmann/json.hpp"
 #include "../GameLib/game_lib.h"
 #include <vector>
+#include "Collision.h"
 
 // Mapクラス
 class Map
 {
-private:
-	// jsonファイルの読み込み
-	void LoadTest();
-
-	// タイルセットの添字を取得する関数
-	int GetTilesetIndex(int gid);
-
-	// GIDから元画像の切り出し位置を求める関数
-	VECTOR2 CalculationTexPos(int gid);
-
-	// 描画位置を求める関数
-	VECTOR2 CalculationPos(int index);
-
+private: // private構造体
 	//タイルセット情報の構造体
 	struct TileSet
 	{
@@ -44,7 +33,33 @@ private:
 		bool visible = true;		// 表示非表示の管理
 	};
 
-public:
+	// タイル範囲用の構造体
+	struct TileRange
+	{
+		int left;	// 左端の列番号
+		int right;	// 右端の列番号
+		int top;	// 上端の行番号
+		int bottom; // 下端の行番号
+	};
+
+private: // privateメンバ変数
+	int TestMapWidth;	  // Mapの横幅
+	int TestMapHeight;	  // Mapの縦幅
+	int TestTileWidth;	  // タイルの横幅
+	int TestTileHeight;	  // タイルの縦幅
+
+	// 描画用変数
+	VECTOR2 pos = { 0.0f,0.0f }; // 描画位置
+	VECTOR2 scale = { 1.0f,1.0f }; // スケール
+	VECTOR2 pivot = { 0.0f,0.0f }; // 基準点
+
+	// タイルセットを管理するメンバ変数
+	std::vector<TileSet> tileSets;
+
+	// レイヤー情報を管理するメンバ変数
+	std::vector<Layers> layers;
+
+public: // publicメンバ関数
 	// コンストラクタ
 	Map();
 
@@ -57,21 +72,25 @@ public:
 	// 描画
 	void Render();
 
-private:
-	int TestMapWidth;	  // Mapの横幅
-	int TestMapHeight;	  // Mapの縦幅
-	int TestTileWidth;	  // タイルの横幅
-	int TestTileHeight;	  // タイルの縦幅
+private: // privateメンバ関数
+	// jsonファイルの読み込み
+	void LoadTest();
 
-	// 描画用変数
-	VECTOR2 pos	  = { 0.0f,0.0f }; // 描画位置
-	VECTOR2 scale = { 1.0f,1.0f }; // スケール
-	VECTOR2 pivot = { 0.0f,0.0f }; // 基準点
+	// タイルセットの添字を取得する関数
+	int GetTilesetIndex(int gid) const;
 
-	// タイルセットを管理するメンバ変数
-	std::vector<TileSet> tileSets;
+	// GIDから元画像の切り出し位置を求める関数
+	VECTOR2 CalculationTexPos(int gid) const;
 
-	// レイヤー情報を管理するメンバ変数
-	std::vector<Layers> layers;
+	// 描画位置を求める関数
+	VECTOR2 CalculationPos(int index) const;
+
+	// タイルの矩形を作成する関数
+	HIT_RECT CreateTileRect(int index) const;
+
+	// Collisionレイヤーの配列番号を取得する関数
+	int GetCollisionLayerIndex() const;
+
+	// 矩形がマップ上のどのマスに重なっているかを求める関数
+	TileRange GetTileRange(const HIT_RECT& rect) const;
 };
-
