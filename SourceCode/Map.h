@@ -59,6 +59,12 @@ private: // privateメンバ変数
 	// レイヤー情報を管理するメンバ変数
 	std::vector<Layers> layers;
 
+	// 当たり判定テスト用
+	VECTOR2 testPos = { 100.0f, 100.0f };
+	VECTOR2 testSize = { 16.0f, 32.0f };
+	HIT_RECT testRect;
+	bool testHit = false;
+
 public: // publicメンバ関数
 	// コンストラクタ
 	Map();
@@ -69,8 +75,14 @@ public: // publicメンバ関数
 	// Spriteの破棄
 	void sprRelease();
 
+	// 更新処理
+	void Update();
+
 	// 描画
 	void Render();
+
+	// マップとの当たり判定を行う関数
+	bool HitCheckMap(const HIT_RECT& rect) const;
 
 private: // privateメンバ関数
 	// jsonファイルの読み込み

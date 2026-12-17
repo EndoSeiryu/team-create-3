@@ -48,6 +48,7 @@ void game_update()
         /*fallthrough*/
 
     case 2:
+        map.Update();
         if (TRG(0) & PAD_START)
         {
             nextScene = SCENE_RESULT; break;

@@ -40,6 +40,29 @@ void Map::sprRelease()
 	}
 }
 
+// 更新処理
+void Map::Update()
+{
+	// テスト用移動処理
+	if (GetAsyncKeyState(VK_LEFT) & 0x8000)
+		testPos.x -= 2.0f;
+
+	if (GetAsyncKeyState(VK_RIGHT) & 0x8000)
+		testPos.x += 2.0f;
+
+	if (GetAsyncKeyState(VK_UP) & 0x8000)
+		testPos.y -= 2.0f;
+
+	if (GetAsyncKeyState(VK_DOWN) & 0x8000)
+		testPos.y += 2.0f;
+
+	// テスト用矩形の作成
+	testRect = Collision::createHIT_RECT(testPos, testSize);
+
+	// マップとの当たり判定
+	testHit = HitCheckMap(testRect);
+}
+
 // 描画関数
 void Map::Render()
 {
@@ -79,6 +102,61 @@ void Map::Render()
 				ToRadian(0), color.x, color.y, color.z, color.w);
 		}
 	}
+
+	// 当たり判定テスト用の描画色
+	VECTOR4 testColor;
+
+	if (testHit)
+		testColor = { 1.0f, 0.0f, 0.0f, 1.0f };
+	else
+		testColor = { 0.0f, 1.0f, 0.0f, 1.0f };
+
+	primitive::rect(
+		{ testRect.LEFT_END, testRect.UP_END },
+		testSize,
+		{ 0.0f, 0.0f },
+		0.0f,
+		testColor,
+		true
+	);
+}
+
+// マップとの当たり判定を行う関数
+bool Map::HitCheckMap(const HIT_RECT& rect) const
+{
+	// Collisionレイヤーの配列番号を取得
+	int layernum = GetCollisionLayerIndex();
+	// 配列番号が-1の場合はfalseを返す
+	if (layernum == -1) return false;
+	
+	// 判定対象のタイル範囲を取得
+	TileRange tr = GetTileRange(rect);
+	// 二重for文で行・列を走査
+	for (int y = tr.top; y <= tr.bottom; ++y)
+	{
+		for (int x = tr.left; x <= tr.right; ++x)
+		{
+			// 行・列番号から一次元配列の番号を求める
+			int index = y * TestMapWidth + x;
+
+			// GIDを求める
+			int gid = layers[layernum].data[index];
+			// GIDが0の場合はcontinue
+			if (gid == 0) continue;
+
+			// タイルの矩形を作成
+			HIT_RECT rect2 = CreateTileRect(index);
+			// 矩形同士の当たり判定
+			if (Collision::hitCheckRect(rect, rect2))
+			{
+				// 衝突していればtrue
+				return true;
+			}
+		}
+	}
+
+	// すべての対象タイルと衝突しなかった場合
+	return false;
 }
 
 // Jsonファイルの読み込み
