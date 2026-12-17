@@ -139,6 +139,7 @@
     <ClCompile Include="GameLib\view_settings.cpp" />
     <ClCompile Include="GameLib\wnd_proc.cpp" />
     <ClCompile Include="SourceCode\audio.cpp" />
+    <ClCompile Include="SourceCode\Collision.cpp" />
     <ClCompile Include="SourceCode\main.cpp" />
     <ClCompile Include="SourceCode\Map.cpp" />
     <ClCompile Include="SourceCode\player.cpp" />
@@ -168,6 +169,7 @@
     <ClInclude Include="GameLib\view_settings.h" />
     <ClInclude Include="SourceCode\all.h" />
     <ClInclude Include="SourceCode\audio.h" />
+    <ClInclude Include="SourceCode\Collision.h" />
     <ClInclude Include="SourceCode\common.h" />
     <ClInclude Include="SourceCode\Map.h" />
     <ClInclude Include="SourceCode\player.h" />
