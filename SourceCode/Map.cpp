@@ -43,24 +43,6 @@ void Map::sprRelease()
 // 更新処理
 void Map::Update()
 {
-	// テスト用移動処理
-	if (GetAsyncKeyState(VK_LEFT) & 0x8000)
-		testPos.x -= 2.0f;
-
-	if (GetAsyncKeyState(VK_RIGHT) & 0x8000)
-		testPos.x += 2.0f;
-
-	if (GetAsyncKeyState(VK_UP) & 0x8000)
-		testPos.y -= 2.0f;
-
-	if (GetAsyncKeyState(VK_DOWN) & 0x8000)
-		testPos.y += 2.0f;
-
-	// テスト用矩形の作成
-	testRect = Collision::createHIT_RECT(testPos, testSize);
-
-	// マップとの当たり判定
-	testHit = HitCheckMap(testRect);
 }
 
 // 描画関数
@@ -102,23 +84,6 @@ void Map::Render()
 				ToRadian(0), color.x, color.y, color.z, color.w);
 		}
 	}
-
-	// 当たり判定テスト用の描画色
-	VECTOR4 testColor;
-
-	if (testHit)
-		testColor = { 1.0f, 0.0f, 0.0f, 1.0f };
-	else
-		testColor = { 0.0f, 1.0f, 0.0f, 1.0f };
-
-	primitive::rect(
-		{ testRect.LEFT_END, testRect.UP_END },
-		testSize,
-		{ 0.0f, 0.0f },
-		0.0f,
-		testColor,
-		true
-	);
 }
 
 // マップとの当たり判定を行う関数
@@ -159,6 +124,53 @@ bool Map::HitCheckMap(const HIT_RECT& rect) const
 	return false;
 }
 
+// プレイヤーの初期位置を取得
+VECTOR2 Map::GetPlayerSpawn() const
+{
+	// レイヤーの配列番号を取得
+	int temp = GetObjectLayerIndex("Spawn");
+	// 戻り値が-1なら{0.0f, 0.0f}を返す
+	if (temp == -1) return { 0.0f, 0.0f };
+
+	// レイヤー内のオブジェクトを探索
+	for (size_t i = 0; i < objLayers[temp].objects.size(); ++i)
+	{
+		// オブジェクト名がPlayerSpawnと一致したら
+		if (objLayers[temp].objects[i].name == "PlayerSpawn")
+		{
+			// posXとposYを返す
+			return { objLayers[temp].objects[i].posX,objLayers[temp].objects[i].posY };
+		}
+	}
+	// 見つからなければ{0.0f, 0.0f}を返す
+	return { 0.0f, 0.0f };
+}
+
+// 敵の配置情報を取得
+std::vector<Map::Object> Map::GetEnemyObjects() const
+{
+	// レイヤーの配列番号を取得
+	int temp = GetObjectLayerIndex("Enemy");
+	// 戻り値が-1なら空のvectorを返す
+	if (temp == -1) return {};
+
+	// 該当するレイヤーのobjectsをそのまま返す
+	return objLayers[temp].objects;
+}
+
+// トラップの配置情報を取得
+std::vector<Map::Object> Map::GetTrapObjects() const
+{
+	// レイヤーの配列番号を取得
+	int temp = GetObjectLayerIndex("Trap");
+	// 戻り値が-1なら空のvectorを返す
+	if (temp == -1) return {};
+
+	// 該当するレイヤーのobjectsをそのまま返す
+	return objLayers[temp].objects;
+
+}
+
 // Jsonファイルの読み込み
 void Map::LoadTest()
 {
@@ -197,6 +209,7 @@ void Map::LoadTest()
 
 		// 再読み込み時の重複防止
 		layers.clear();
+		objLayers.clear();
 		// 各レイヤーの情報を取得
 		for (size_t i = 0; i < TestData["layers"].size(); ++i)
 		{
@@ -211,6 +224,36 @@ void Map::LoadTest()
 				temp.visible = TestData["layers"][i]["visible"];
 				temp.data	 = TestData["layers"][i]["data"].get<vector<int>>();
 				layers.push_back(temp);
+			}
+			// objectlayerの情報だけ読み込む
+			else if (TestData["layers"][i]["type"] == "objectgroup")
+			{
+				ObjLayers temp;
+				temp.name = TestData["layers"][i]["name"];
+				// オブジェクト情報の読み込み
+				for (size_t j = 0; j < TestData["layers"][i]["objects"].size(); ++j)
+				{
+					Object temp2;
+					temp2.name   = TestData["layers"][i]["objects"][j]["name"];
+					temp2.type   = TestData["layers"][i]["objects"][j]["type"];
+					temp2.posX   = TestData["layers"][i]["objects"][j]["x"];
+					temp2.posY   = TestData["layers"][i]["objects"][j]["y"];
+					temp2.width  = TestData["layers"][i]["objects"][j]["width"];
+					temp2.height = TestData["layers"][i]["objects"][j]["height"];
+					if (TestData["layers"][i]["objects"][j].contains("properties"))
+					{
+						for (size_t k = 0; k < TestData["layers"][i]["objects"][j]["properties"].size(); ++k)
+						{
+							Property temp3;
+							temp3.name  = TestData["layers"][i]["objects"][j]["properties"][k]["name"];
+							temp3.type  = TestData["layers"][i]["objects"][j]["properties"][k]["type"];
+							temp3.value = TestData["layers"][i]["objects"][j]["properties"][k]["value"];
+							temp2.properties.push_back(temp3);
+						}
+					}
+					temp.objects.push_back(temp2);
+				}
+				objLayers.push_back(temp);
 			}
 		}
 	}
@@ -302,6 +345,7 @@ int Map::GetCollisionLayerIndex() const
 	return - 1;
 }
 
+// 矩形がマップ上のどのマスに重なっているかを求める関数
 Map::TileRange Map::GetTileRange(const HIT_RECT& rect) const
 {
 	TileRange tr;
@@ -316,4 +360,21 @@ Map::TileRange Map::GetTileRange(const HIT_RECT& rect) const
 	if (tr.bottom >= TestMapHeight) tr.bottom = TestMapHeight - 1;
 
 	return tr;
+}
+
+// 指定したレイヤーの配列番号を取得
+int Map::GetObjectLayerIndex(const std::string& name) const
+{
+	// 全オブジェクトレイヤーを探索
+	for (size_t i = 0; i < objLayers.size(); ++i)
+	{
+		// 指定されたレイヤー名と比較
+		if (objLayers[i].name == name)
+		{
+			// 一致すれば、その配列番号を返す
+			return static_cast<int>(i);
+		}
+	}
+	// そうでなければ、-1を返す
+	return -1;
 }

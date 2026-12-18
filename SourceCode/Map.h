@@ -13,24 +13,51 @@ private: // private構造体
 	//タイルセット情報の構造体
 	struct TileSet
 	{
-		int tileWidth = 0;				   // タイルの横幅
-		int tileHeight = 0;				   // タイルの縦幅
-		int tileNum = 0;				   // タイルセット内の総タイル枚数
-		int columns = 0;				   // タイルセットの横方向の枚数
-		int firstGid = 0;				   // タイルセットの開始ID
-		std::string imagePath;			   // 画像のパス
-		GameLib::Sprite* sprite = nullptr; // タイルセットの画像
+		int				 tileWidth	= 0;	   // タイルの横幅
+		int				 tileHeight = 0;	   // タイルの縦幅
+		int				 tileNum	= 0;	   // タイルセット内の総タイル枚数
+		int				 columns	= 0;	   // タイルセットの横方向の枚数
+		int				 firstGid	= 0;	   // タイルセットの開始ID
+		std::string		 imagePath;			   // 画像のパス
+		GameLib::Sprite* sprite		= nullptr; // タイルセットの画像
 	};
 
 	// レイヤー情報の構造体
 	struct Layers
 	{
-		int height = 0;			    // レイヤーの縦幅
-		int width = 0;			    // レイヤーの横幅
-		std::string name;			// レイヤー名
-		std::vector<int> data;		// Gid
-		float opacity = 1.0f;		// 不透明度
-		bool visible = true;		// 表示非表示の管理
+		int				 height  = 0;	 // レイヤーの縦幅
+		int				 width	 = 0;	 // レイヤーの横幅
+		std::string		 name;			 // レイヤー名
+		std::vector<int> data;			 // Gid
+		float			 opacity = 1.0f; // 不透明度
+		bool			 visible = true; // 表示非表示の管理
+	};
+
+	// カスタムプロパティ情報の構造体
+	struct Property
+	{
+		std::string		name;  // プロパティ名
+		std::string		type;  // データ型
+		nlohmann::json  value; // 設定値
+	};
+
+	// オブジェクト情報の構造体
+	struct Object
+	{
+		std::string name;				  // オブジェクト名
+		std::string type;				  // オブジェクトの種類
+		float		posX   = 0.0f;		  // X座標
+		float		posY   = 0.0f;		  // Y座標
+		float		width  = 0.0f;		  // 幅
+		float		height = 0.0f;		  // 高さ
+		std::vector<Property> properties; // プロパティを管理するメンバ変数
+	};
+
+	// オブジェクトレイヤーの構造体
+	struct ObjLayers
+	{
+		std::string name;			 // レイヤー名
+		std::vector<Object> objects; // オブジェクト情報の配列
 	};
 
 	// タイル範囲用の構造体
@@ -59,11 +86,8 @@ private: // privateメンバ変数
 	// レイヤー情報を管理するメンバ変数
 	std::vector<Layers> layers;
 
-	// 当たり判定テスト用
-	VECTOR2 testPos = { 100.0f, 100.0f };
-	VECTOR2 testSize = { 16.0f, 32.0f };
-	HIT_RECT testRect;
-	bool testHit = false;
+	// 複数のオブジェクトレイヤーを管理するメンバ変数
+	std::vector<ObjLayers> objLayers;
 
 public: // publicメンバ関数
 	// コンストラクタ
@@ -83,6 +107,15 @@ public: // publicメンバ関数
 
 	// マップとの当たり判定を行う関数
 	bool HitCheckMap(const HIT_RECT& rect) const;
+
+	// プレイヤーの初期位置を取得
+	VECTOR2 GetPlayerSpawn() const;
+
+	// 敵の配置情報を取得
+	std::vector<Object> GetEnemyObjects() const;
+
+	// トラップの配置情報を取得
+	std::vector<Object> GetTrapObjects() const;
 
 private: // privateメンバ関数
 	// jsonファイルの読み込み
@@ -105,4 +138,7 @@ private: // privateメンバ関数
 
 	// 矩形がマップ上のどのマスに重なっているかを求める関数
 	TileRange GetTileRange(const HIT_RECT& rect) const;
+
+	// 指定したレイヤーの配列番号を取得
+	int GetObjectLayerIndex(const std::string& name) const;
 };

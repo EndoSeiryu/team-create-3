@@ -65,7 +65,7 @@ void game_update()
 //--------------------------------------
 void game_render()
 {
-    GameLib::clear(1, 1, 1);
+    GameLib::clear(0, 0, 0);
 
     map.Render();
 }
