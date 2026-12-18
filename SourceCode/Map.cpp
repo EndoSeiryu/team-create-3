@@ -12,7 +12,7 @@ using json = nlohmann::json;
 // コンストラクタ
 Map::Map()
 {
-	LoadTest();
+	Load("Data/Maps/TestMap.json");
 }
 
 // Spriteの読み込み
@@ -102,7 +102,7 @@ bool Map::HitCheckMap(const HIT_RECT& rect) const
 		for (int x = tr.left; x <= tr.right; ++x)
 		{
 			// 行・列番号から一次元配列の番号を求める
-			int index = y * TestMapWidth + x;
+			int index = y * mapWidth + x;
 
 			// GIDを求める
 			int gid = layers[layernum].data[index];
@@ -172,93 +172,150 @@ std::vector<Map::Object> Map::GetTrapObjects() const
 }
 
 // Jsonファイルの読み込み
-void Map::LoadTest()
+void Map::Load(const string& path)
 {
 	// ファイルを開く
-	ifstream MapTestFile("Data/Maps/TestMap.json");
+	ifstream mapFile(path);
+
+	// ファイルを開けなかったら
+	if (mapFile.is_open() == false) return;
 
 	// TestMapのデータ
-	json TestData;
-	
-	if (MapTestFile.is_open()) // ファイルが開かれていたら
+	json mapData;
+	try
 	{
 		// 内臓データを読み込む
-		MapTestFile >> TestData;
+		mapFile >> mapData;
+	}
+	catch(const json::exception& e)
+	{
+		// JSONの読み込みに失敗したら終了
+		return;
+	}
 	
-		// Map全体の情報
-		TestMapWidth     = TestData["width"];
-		TestMapHeight    = TestData["height"];
-		TestTileWidth    = TestData["tilewidth"];
-		TestTileHeight   = TestData["tileheight"];
-		
-		// タイルセットの数に合わせてvectorを確保
-		tileSets.resize(TestData["tilesets"].size());
+	// JSON内に必要な項目が存在するか確認
+	if (!mapData.contains("width") || !mapData.contains("height") ||
+		!mapData.contains("tilewidth") || !mapData.contains("tileheight")||
+		!mapData.contains("tilesets") || !mapData.contains("layers")) return;
 
-		// 各タイルセットの情報を取得
-		for (size_t i = 0; i < tileSets.size(); ++i)
+	// データ型の確認
+	if (!mapData["width"].is_number_integer() || !mapData["height"].is_number_integer() ||
+		!mapData["tilewidth"].is_number_integer() || !mapData["tileheight"].is_number_integer() ||
+		!mapData["tilesets"].is_array() || !mapData["layers"].is_array()) return;
+
+	// サイズの確認
+	if (mapData["width"].get<int>() <= 0 || mapData["height"].get<int>() <= 0 ||
+		mapData["tilewidth"].get<int>() <= 0 || mapData["tileheight"].get<int>() <= 0) return;
+
+	// 一時保存変数の追加
+	int tempMapWidth   = 0;
+	int tempMapHeight  = 0;
+	int tempTileWidth  = 0;
+	int tempTileHeight = 0;
+	vector<TileSet>   tempTileSets;
+	vector<Layers>	  tempLayers;
+	vector<ObjLayers> tempObjLayers;
+
+	try
+	{
+		// Map全体の情報
+		tempMapWidth = mapData["width"];
+		tempMapHeight = mapData["height"];
+		tempTileWidth = mapData["tilewidth"];
+		tempTileHeight = mapData["tileheight"];
+
+		// タイルセットの数に合わせてvectorを確保
+		tempTileSets.resize(mapData["tilesets"].size());
+
+		// JSONファイルの親フォルダのパスを取得
+		size_t lastSlashPos = path.find_last_of("/\\");
+		string parentPath	= path.substr(0, lastSlashPos + 1);
+
+		if (lastSlashPos != string::npos)
 		{
-			tileSets[i].tileWidth  = TestData["tilesets"][i]["tilewidth"];
-			tileSets[i].tileHeight = TestData["tilesets"][i]["tileheight"];
-			tileSets[i].tileNum	   = TestData["tilesets"][i]["tilecount"];
-			tileSets[i].columns	   = TestData["tilesets"][i]["columns"];
-			tileSets[i].firstGid   = TestData["tilesets"][i]["firstgid"];
-			tileSets[i].imagePath  = TestData["tilesets"][i]["image"];
-			// 読み込んだパスの先頭の三文字を引いて、./Data/を足す
-			tileSets[i].imagePath = "./Data/" + tileSets[i].imagePath.substr(3);
+			parentPath = path.substr(0, lastSlashPos + 1);
 		}
 
-		// 再読み込み時の重複防止
-		layers.clear();
-		objLayers.clear();
+		// 各タイルセットの情報を取得
+		for (size_t i = 0; i < tempTileSets.size(); ++i)
+		{
+			tempTileSets[i].tileWidth  = mapData["tilesets"][i]["tilewidth"];
+			tempTileSets[i].tileHeight = mapData["tilesets"][i]["tileheight"];
+			tempTileSets[i].tileNum    = mapData["tilesets"][i]["tilecount"];
+			tempTileSets[i].columns    = mapData["tilesets"][i]["columns"];
+			tempTileSets[i].firstGid   = mapData["tilesets"][i]["firstgid"];
+			tempTileSets[i].imagePath  = mapData["tilesets"][i]["image"];
+			// JSONファイルの親フォルダと画像の相対パスを結合
+			tempTileSets[i].imagePath = parentPath + tempTileSets[i].imagePath;
+		}
+
 		// 各レイヤーの情報を取得
-		for (size_t i = 0; i < TestData["layers"].size(); ++i)
+		for (size_t i = 0; i < mapData["layers"].size(); ++i)
 		{
 			// tilelayerの情報だけ読み込む
-			if (TestData["layers"][i]["type"] == "tilelayer")
+			if (mapData["layers"][i]["type"] == "tilelayer")
 			{
 				Layers temp;
-				temp.height  = TestData["layers"][i]["height"];
-				temp.width	 = TestData["layers"][i]["width"];
-				temp.name	 = TestData["layers"][i]["name"];
-				temp.opacity = TestData["layers"][i]["opacity"];
-				temp.visible = TestData["layers"][i]["visible"];
-				temp.data	 = TestData["layers"][i]["data"].get<vector<int>>();
-				layers.push_back(temp);
+				temp.height  = mapData["layers"][i]["height"];
+				temp.width   = mapData["layers"][i]["width"];
+				temp.name	 = mapData["layers"][i]["name"];
+				temp.opacity = mapData["layers"][i]["opacity"];
+				temp.visible = mapData["layers"][i]["visible"];
+				temp.data	 = mapData["layers"][i]["data"].get<vector<int>>();
+				tempLayers.push_back(temp);
 			}
 			// objectlayerの情報だけ読み込む
-			else if (TestData["layers"][i]["type"] == "objectgroup")
+			else if (mapData["layers"][i]["type"] == "objectgroup")
 			{
 				ObjLayers temp;
-				temp.name = TestData["layers"][i]["name"];
+				temp.name = mapData["layers"][i]["name"];
 				// オブジェクト情報の読み込み
-				for (size_t j = 0; j < TestData["layers"][i]["objects"].size(); ++j)
+				for (size_t j = 0; j < mapData["layers"][i]["objects"].size(); ++j)
 				{
 					Object temp2;
-					temp2.name   = TestData["layers"][i]["objects"][j]["name"];
-					temp2.type   = TestData["layers"][i]["objects"][j]["type"];
-					temp2.posX   = TestData["layers"][i]["objects"][j]["x"];
-					temp2.posY   = TestData["layers"][i]["objects"][j]["y"];
-					temp2.width  = TestData["layers"][i]["objects"][j]["width"];
-					temp2.height = TestData["layers"][i]["objects"][j]["height"];
-					if (TestData["layers"][i]["objects"][j].contains("properties"))
+					temp2.name	 = mapData["layers"][i]["objects"][j]["name"];
+					temp2.type	 = mapData["layers"][i]["objects"][j]["type"];
+					temp2.posX	 = mapData["layers"][i]["objects"][j]["x"];
+					temp2.posY	 = mapData["layers"][i]["objects"][j]["y"];
+					temp2.width	 = mapData["layers"][i]["objects"][j]["width"];
+					temp2.height = mapData["layers"][i]["objects"][j]["height"];
+					if (mapData["layers"][i]["objects"][j].contains("properties"))
 					{
-						for (size_t k = 0; k < TestData["layers"][i]["objects"][j]["properties"].size(); ++k)
+						for (size_t k = 0; k < mapData["layers"][i]["objects"][j]["properties"].size(); ++k)
 						{
 							Property temp3;
-							temp3.name  = TestData["layers"][i]["objects"][j]["properties"][k]["name"];
-							temp3.type  = TestData["layers"][i]["objects"][j]["properties"][k]["type"];
-							temp3.value = TestData["layers"][i]["objects"][j]["properties"][k]["value"];
+							temp3.name  = mapData["layers"][i]["objects"][j]["properties"][k]["name"];
+							temp3.type  = mapData["layers"][i]["objects"][j]["properties"][k]["type"];
+							temp3.value = mapData["layers"][i]["objects"][j]["properties"][k]["value"];
 							temp2.properties.push_back(temp3);
 						}
 					}
 					temp.objects.push_back(temp2);
 				}
-				objLayers.push_back(temp);
+				tempObjLayers.push_back(temp);
 			}
 		}
 	}
+	catch (const json::exception& e)
+	{
+		// データの取得に失敗したら終了
+		return;
+	}
+
+	// 古い画像データを解放
+	sprRelease();
+
+	// 一時変数からメンバ変数への反映処理
+	mapWidth   = tempMapWidth;
+	mapHeight  = tempMapHeight;
+	tileWidth  = tempTileWidth;
+	tileHeight = tempTileHeight;
+	tileSets   = move(tempTileSets);
+	layers	   = move(tempLayers);
+	objLayers  = move(tempObjLayers);
+
 	// 明示的にファイルを閉じる
-	MapTestFile.close();
+	mapFile.close();
 }
 
 // タイルセットの添字を取得する関数
@@ -300,14 +357,14 @@ VECTOR2 Map::CalculationTexPos(int gid) const
 // 描画位置を求める関数
 VECTOR2 Map::CalculationPos(int index) const
 {
-	if (TestMapWidth == 0)
+	if (mapWidth == 0)
 	{
 		return { 0.0f,0.0f };
 	}
 
 	VECTOR2 pos;
-	pos.x = static_cast<float>((index % TestMapWidth) * TestTileWidth);
-	pos.y = static_cast<float>((index / TestMapWidth) * TestTileHeight);
+	pos.x = static_cast<float>((index % mapWidth) * tileWidth);
+	pos.y = static_cast<float>((index / mapWidth) * tileHeight);
 
 	return pos;
 }
@@ -317,7 +374,7 @@ HIT_RECT Map::CreateTileRect(int index) const
 {
 	// 矩形作成に必要な情報の取得
 	VECTOR2 pos		= CalculationPos(index);
-	VECTOR2 hitSize = { static_cast<float>(TestTileWidth),static_cast<float>(TestTileHeight) };
+	VECTOR2 hitSize = { static_cast<float>(tileWidth),static_cast<float>(tileHeight) };
 	pos.x += hitSize.x * 0.5f;
 	pos.y += hitSize.y * 0.5f;
 
@@ -349,15 +406,15 @@ int Map::GetCollisionLayerIndex() const
 Map::TileRange Map::GetTileRange(const HIT_RECT& rect) const
 {
 	TileRange tr;
-	tr.left   = static_cast<int>(floor(rect.LEFT_END  / TestTileWidth));
-	tr.right  = static_cast<int>(floor(rect.RIGHT_END / TestTileWidth));
-	tr.top 	  = static_cast<int>(floor(rect.UP_END	  / TestTileHeight));
-	tr.bottom = static_cast<int>(floor(rect.DOWN_END  / TestTileHeight));
+	tr.left   = static_cast<int>(floor(rect.LEFT_END  / tileWidth));
+	tr.right  = static_cast<int>(floor(rect.RIGHT_END / tileWidth));
+	tr.top 	  = static_cast<int>(floor(rect.UP_END	  / tileHeight));
+	tr.bottom = static_cast<int>(floor(rect.DOWN_END  / tileHeight));
 
 	if (tr.left < 0) tr.left = 0;
-	if (tr.right >= TestMapWidth) tr.right = TestMapWidth - 1;
+	if (tr.right >= mapWidth) tr.right = mapWidth - 1;
 	if (tr.top < 0) tr.top = 0;
-	if (tr.bottom >= TestMapHeight) tr.bottom = TestMapHeight - 1;
+	if (tr.bottom >= mapHeight) tr.bottom = mapHeight - 1;
 
 	return tr;
 }

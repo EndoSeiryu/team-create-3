@@ -70,10 +70,10 @@ private: // private構造体
 	};
 
 private: // privateメンバ変数
-	int TestMapWidth;	  // Mapの横幅
-	int TestMapHeight;	  // Mapの縦幅
-	int TestTileWidth;	  // タイルの横幅
-	int TestTileHeight;	  // タイルの縦幅
+	int mapWidth   = 0; // Mapの横幅
+	int mapHeight  = 0; // Mapの縦幅
+	int tileWidth  = 0; // タイルの横幅
+	int tileHeight = 0; // タイルの縦幅
 
 	// 描画用変数
 	VECTOR2 pos = { 0.0f,0.0f }; // 描画位置
@@ -117,10 +117,10 @@ public: // publicメンバ関数
 	// トラップの配置情報を取得
 	std::vector<Object> GetTrapObjects() const;
 
-private: // privateメンバ関数
 	// jsonファイルの読み込み
-	void LoadTest();
+	void Load(const std::string& path);
 
+private: // privateメンバ関数
 	// タイルセットの添字を取得する関数
 	int GetTilesetIndex(int gid) const;
 
