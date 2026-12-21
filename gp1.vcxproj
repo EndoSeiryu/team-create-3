@@ -147,6 +147,7 @@
     <ClCompile Include="SourceCode\scene_game.cpp" />
     <ClCompile Include="SourceCode\scene_title.cpp" />
     <ClCompile Include="SourceCode\Stage.cpp" />
+    <ClCompile Include="SourceCode\camera.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GameLib\blender.h" />
@@ -178,6 +179,7 @@
     <ClInclude Include="SourceCode\scene_game.h" />
     <ClInclude Include="SourceCode\scene_title.h" />
     <ClInclude Include="SourceCode\Stage.h" />
+    <ClInclude Include="SourceCode\camera.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
