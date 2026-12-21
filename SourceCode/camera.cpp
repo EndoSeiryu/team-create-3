@@ -20,10 +20,10 @@ void Camera::Reset(const VECTOR2& target)
 	Apply();
 }
 
-//追従など、更新処理(Update → 足場の判定 → UpdateAnimation の後に呼ぶ)
+//追従など、更新処理
 void Camera::Update(float elapsedTime, const VECTOR2& target, float dir, float velY)
 {
-	//縦の先読み(Y軸は下がプラス:落下中は下、上昇中は上を映す)
+	//縦の先読み
 	float lookY = 0.0f;
 	if (velY > lookYThreshold)       lookY = (velY - lookYThreshold) * lookAheadYRate;
 	else if (velY < -lookYThreshold) lookY = (velY + lookYThreshold) * lookAheadYRate;
