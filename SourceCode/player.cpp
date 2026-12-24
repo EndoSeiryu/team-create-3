@@ -121,7 +121,6 @@ void Player::Landed(float groundY)
 	jumpCount = 0;
 }
 
-
 //ƒWƒƒƒ“ƒv’†’f(ã¸’†‚¾‚¯‘¬“x‚ğ”¼•ª‚É‚·‚é)
 void Player::CutJump()
 {

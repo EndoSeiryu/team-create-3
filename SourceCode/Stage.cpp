@@ -18,8 +18,9 @@ void Stage::Update(float elapsedTime)
 {
 	map.Update();
 	player.Update(elapsedTime);
-
-	//‰¼‚Ì°(‘«ê‚Ì”»’è‚ª‚Å‚«‚½‚çA‚±‚ê‚ð’u‚«Š·‚¦‚é)
+	player.MoveX(elapsedTime);
+	player.MoveY(elapsedTime);
+	//‰¼‚Ì°
 	const float groundY = 800.0f;
 	if (player.GetPos().y > groundY) player.Landed(groundY);
 
