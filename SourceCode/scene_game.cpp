@@ -5,7 +5,7 @@
 int game_state;
 int game_timer;
 
-Map map;
+Stage stage;
 
 //--------------------------------------
 //  èâä˙ê›íË
@@ -15,7 +15,7 @@ void game_init()
     game_state = 0;
     game_timer = 0;
 
-    map.sprLoad();
+    stage.Initialize();
 }
 
 //--------------------------------------
@@ -23,7 +23,7 @@ void game_init()
 //--------------------------------------
 void game_deinit()
 {
-    map.sprRelease();
+    stage.Finalize();
 }
 
 //--------------------------------------
@@ -48,6 +48,7 @@ void game_update()
         /*fallthrough*/
 
     case 2:
+       stage.Update();
         if (TRG(0) & PAD_START)
         {
             nextScene = SCENE_RESULT; break;
@@ -66,5 +67,5 @@ void game_render()
 {
     GameLib::clear(0, 0, 0);
 
-    map.Render();
+    stage.Render();
 }

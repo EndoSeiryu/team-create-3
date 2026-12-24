@@ -14,6 +14,8 @@
 #include "scene_game.h"
 #include "scene_result.h"
 #include "audio.h"
+#include "Collision.h"
+#include "Stage.h"
 #include "Map.h"
 #include "player.h"
 
