@@ -1,6 +1,6 @@
 #pragma once
 #include"../GameLib/game_lib.h"
-
+#include"Collision.h"
 class Player
 {
 public:
@@ -9,9 +9,23 @@ public:
 	void Update(float elapsedTime);      
 	void Landed(float groundY);
 	void CutJump();
-	void UpdateAnimation(float elapsedTime, float texWidth);
+	void UpdateAnimation(float elapsedTime);
+	void Render();
+	static void LoadSprites();                 //初期化時に1回
+	static void ReleaseSprites();
+	void MoveX(float elapsedTime) { pos.x += velocity.x * elapsedTime; }
+	void MoveY(float elapsedTime) { pos.y += velocity.y * elapsedTime; }
+	//void HitHead(float ceilingY);                 //天井にぶつかった
+
+	//VECTOR2 GetHitSize() const { return hitSize; }
+	//VECTOR2 GetHitCenter() const { return VECTOR2(pos.x, pos.y - hitSize.y * 0.5f); }
+	float GetVelocityX() const { return velocity.x; }
 	VECTOR2 GetPos() const { return pos; }
-	int GetHp() { return hp; }
+	float GetDirection() const { return Direction; }
+	float GetVelocityY() const { return velocity.y; }
+	int GetHp() const { return hp; }
+	void SetPos(const VECTOR2& p) { pos = p; }
+
 private:
 	//-------プレイヤーのステータス-------
 	int hp;								  //プレイヤーの体力
@@ -43,29 +57,38 @@ private:
 	float invincible;					  //敵無敵時間
 	bool isInvincible;					  //敵が無敵かどうか
 
-	//--------描画関係--------			    
-	VECTOR2 scale;						  //スケール
-	VECTOR2 baseScale;					  //生成時の基本スケール
+	//--------描画関係--------
+	enum AnimId
+	{
+		AnimIdle,						  //8コマ
+		AnimWalk,						  //10コマ
+		AnimRun,						  //10コマ
+		AnimJump,						  //4コマ
+		AnimFall,						  //5コマ
+		AnimMax
+	};
+	struct AnimInfo
+	{
+		int   frameCount;				  //コマ数
+		float frameTime;				  //1コマの時間(秒)
+		bool  loop;						  //ループするか(falseなら最後のコマで止まる)
+	};
+	static const AnimInfo animInfo[AnimMax];
+	static GameLib::Sprite* animSpr[AnimMax];	//アニメごとの画像
+
+	void SetAnim(AnimId id);
+
+	AnimId  anim;						  //今のアニメ
+	int     frameIndex;					  //今のコマ番号
+	float   animaTimer;					  //アニメーションタイマー
+	VECTOR2 scale;						  //スケール(向きで符号が変わる)
+	VECTOR2 baseScale;					  //基本スケール
 	VECTOR2 texPos;						  //画像の切り出し位置
-	VECTOR2 texSize;					  //画像サイズ
-	VECTOR2 pivot;						  //基準点
+	VECTOR2 texSize;					  //1コマの大きさ
+	VECTOR2 pivot;						  //基準点(足元)
 	VECTOR4 colorA;						  //色、アルファ
-	int sprNo;							  //画像の番号
-	int frameCount;						  //画像のコマ数
-	float frameTime;					  //1コマの時間
-	float animaTimer;					  //アニメーションタイマー
-	float texWidth;						  //コマ送りの一コマの横幅
 	float stillDim;						  //色の明るさ
 	float stillAlpha;					  //透明度
 
-	enum
-	{
-		sprNormal = 0,					  //攻撃1,2,3、壁のぼり1,2,3,4、崖つかまり1,2,3
-		sprBow	  = 1,					  //弓画像
-		sprCombat = 2,					  //格闘画像
-		
-		sprMax							  //スプライト数
-	};
-	static GameLib::Sprite* spr[sprMax];  //敵の画像スプライト
-
+	//VECTOR2 hitSize;                              //当たり判定の大きさ(ワールド座標)
 };

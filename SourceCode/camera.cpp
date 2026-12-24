@@ -41,7 +41,7 @@ void Camera::Update(float elapsedTime, const VECTOR2& target, float dir, float v
 	if (focus.y > center.y + deadZoneH)      goal.y = focus.y - deadZoneH;
 	else if (focus.y < center.y - deadZoneH) goal.y = focus.y + deadZoneH;
 
-	//フレームレートに依存しない補間     1.0f - expf(-速さ * dt)
+	//フレームレートに依存しない補間     1.0f - expf(-速さ * deltatime)
 	float t = 1.0f - expf(-followSpeed * elapsedTime);
 	center.x += (goal.x - center.x) * t;
 	center.y += (goal.y - center.y) * t;

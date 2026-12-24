@@ -17,19 +17,19 @@ private:
 	float worldW = 0.0f, worldH = 0.0f;                //ステージの広さ
 
 	//追従
-	float followSpeed = 8.0f;        //大きいほど素早く追う
-	float yOffset = 100.0f;      //プレイヤーを画面の少し下に置く
-	float lookAhead = 150.0f;      //向いている方向の先読み(横)
+	float followSpeed = 8.0f;							//大きいほど素早く追う
+	float yOffset = 100.0f;								//プレイヤーを画面の少し下に置く
+	float lookAhead = 150.0f;							//向いている方向の先読み(横)
 
 	//縦の先読み
-	float lookYThreshold = 200.0f;   //この速さ未満の縦移動は無視
-	float lookAheadYRate = 0.15f;    //速度に対する先読みの割合
-	float maxLookUp = 50.0f;    //上方向の先読みの上限
-	float maxLookDown = 250.0f;   //下方向の先読みの上限
+	float lookYThreshold = 200.0f;						//この速さ未満の縦移動は無視
+	float lookAheadYRate = 0.15f;						//速度に対する先読みの割合
+	float maxLookUp = 50.0f;							//上方向の先読みの上限
+	float maxLookDown = 250.0f;							//下方向の先読みの上限
 
 	//デッドゾーン
-	float deadZoneW = 30.0f;         //中心から左右にこの幅まではカメラが動かない
-	float deadZoneH = 100.0f;        //中心から上下にこの高さまではカメラが動かない
+	float deadZoneW = 30.0f;							//中心から左右にこの幅まではカメラが動かない
+	float deadZoneH = 100.0f;							//中心から上下にこの高さまではカメラが動かない
 
 	//シェイク
 	float shakePower = 0.0f;

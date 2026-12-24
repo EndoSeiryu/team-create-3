@@ -1,5 +1,6 @@
 //必要なファイルをインクルード
 #include "all.h"
+#include <chrono> 
 
 int curScene = SCENE_NONE;
 int nextScene = SCENE_TITLE;
@@ -10,9 +11,16 @@ int APIENTRY wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
 	//ゲームライブラリの初期設定
 	GameLib::init(L"自分でプロジェクトを作成", SCREEN_W, SCREEN_H, true);
 
+	auto prevTime = std::chrono::steady_clock::now();     //前のフレームの時刻
+
 	//ゲームループ
 	while (GameLib::gameLoop())
 	{
+		//経過時間(秒)を測る
+		auto nowTime = std::chrono::steady_clock::now();
+		float elapsedTime = std::chrono::duration<float>(nowTime - prevTime).count();
+		prevTime = nowTime;
+		if (elapsedTime > 0.1f) elapsedTime = 0.1f;       //読み込みや中断の直後に、キャラが飛ばないように上限をつける
 		// シーン切り替え処理
 		if (curScene != nextScene)
 		{
@@ -63,7 +71,7 @@ int APIENTRY wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
 			break;
 
 		case SCENE_GAME:
-			game_update();
+			game_update(elapsedTime);
 			game_render();
 			break;
 

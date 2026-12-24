@@ -4,7 +4,7 @@
 // 関数のプロトタイプ宣言
 void game_init();
 void game_deinit();
-void game_update();
+void game_update(float elapseTime);
 void game_render();
 
 #endif //SCENE_GAME_H

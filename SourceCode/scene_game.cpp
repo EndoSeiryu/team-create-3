@@ -29,7 +29,7 @@ void game_deinit()
 //--------------------------------------
 //  çXêVèàóù
 //--------------------------------------
-void game_update()
+void game_update(float elapsedTime)
 {
     switch (game_state)
     {
@@ -48,7 +48,7 @@ void game_update()
         /*fallthrough*/
 
     case 2:
-       stage.Update();
+       stage.Update(elapsedTime);
         if (TRG(0) & PAD_START)
         {
             nextScene = SCENE_RESULT; break;
